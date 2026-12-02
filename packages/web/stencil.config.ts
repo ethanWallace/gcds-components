@@ -59,10 +59,15 @@ export const config: Config = {
       isPrimaryPackageOutputTarget: true,
       copy: [
         {
-          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          src: '../tests/fonts/**/*.{woff2,woff,ttf}',
           dest: 'assets/fonts',
           warn: true,
         },
+        // {
+        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+        //   dest: 'assets/fonts',
+        //   warn: true,
+        // },
       ],
     },
     {
