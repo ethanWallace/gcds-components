@@ -63,11 +63,11 @@ export const config: Config = {
           dest: 'assets/fonts',
           warn: true,
         },
-        // {
-        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
-        //   dest: 'assets/fonts',
-        //   warn: true,
-        // },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          dest: 'assets/fonts',
+          warn: true,
+        },
       ],
     },
     {
@@ -82,11 +82,11 @@ export const config: Config = {
           dest: 'assets/fonts',
           warn: true,
         },
-        // {
-        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
-        //   dest: 'assets/fonts',
-        //   warn: true,
-        // },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          dest: 'assets/fonts',
+          warn: true,
+        },
       ],
     },
     {
@@ -118,11 +118,11 @@ export const config: Config = {
           dest: 'build/assets/fonts',
           warn: true,
         },
-        // {
-        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
-        //   dest: 'build/assets/fonts',
-        //   warn: true,
-        // },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          dest: 'build/assets/fonts',
+          warn: true,
+        },
       ],
     },
   ],
