@@ -3,136 +3,131 @@ import { test as base, type Page } from '@playwright/test';
 import path from 'path';
 
 /**
- * Find all GCDS components, including those inside nested Shadow DOM roots.
+ * Set DEBUG_VISUAL_FONTS=true to enable font diagnostics.
+ */
+const DEBUG_FONTS = process.env.DEBUG_VISUAL_FONTS === 'true';
+
+/**
+ * Find GCDS components inside a DOM tree, including nested Shadow DOM.
+ *
+ * Only traverses into Shadow DOM belonging to GCDS components.
  */
 const findGcdsElements = (root: ParentNode): Element[] => {
-  return Array.from(root.querySelectorAll('*')).flatMap((element) => {
-    const nested = element.shadowRoot
-      ? findGcdsElements(element.shadowRoot)
-      : [];
+  const results: Element[] = [];
 
-    return [
-      ...(element.tagName.toLowerCase().startsWith('gcds-')
-        ? [element]
-        : []),
-      ...nested,
-    ];
-  });
+  const elements = Array.from(root.querySelectorAll('*'));
+
+  for (const element of elements) {
+    if (!element.tagName.toLowerCase().startsWith('gcds-')) {
+      continue;
+    }
+
+    results.push(element);
+
+    if (element.shadowRoot) {
+      results.push(...findGcdsElements(element.shadowRoot));
+    }
+  }
+
+  return results;
 };
 
 /**
- * Wait for all GCDS components inside preview regions to hydrate.
+ * Wait for GCDS components inside preview regions to hydrate.
  */
 const waitForGcdsHydration = async (page: Page) => {
   await page.waitForFunction(
     () => {
-      const findElements = (root: ParentNode): Element[] => {
-        return Array.from(root.querySelectorAll('*')).flatMap((element) => {
-          const nested = element.shadowRoot
-            ? findElements(element.shadowRoot)
-            : [];
+      const previews = document.querySelectorAll('.preview-component');
 
-          return [
-            ...(element.tagName.toLowerCase().startsWith('gcds-')
-              ? [element]
-              : []),
-            ...nested,
-          ];
-        });
+      if (previews.length === 0) {
+        return false;
+      }
+
+      const findElements = (root: ParentNode): Element[] => {
+        const results: Element[] = [];
+
+        for (const element of Array.from(root.querySelectorAll('*'))) {
+          if (!element.tagName.toLowerCase().startsWith('gcds-')) {
+            continue;
+          }
+
+          results.push(element);
+
+          if (element.shadowRoot) {
+            results.push(...findElements(element.shadowRoot));
+          }
+        }
+
+        return results;
       };
 
-      const previews = Array.from(
-        document.querySelectorAll('.preview-component'),
-      );
+      for (const preview of previews) {
+        const gcdsElements = findElements(preview);
 
-      const gcdsElements = previews.flatMap((preview) =>
-        findElements(preview.shadowRoot ?? preview),
-      );
+        if (
+          !gcdsElements.every((element) =>
+            element.classList.contains('hydrated'),
+          )
+        ) {
+          return false;
+        }
+      }
 
-      return (
-        gcdsElements.length > 0 &&
-        gcdsElements.every((element) =>
-          element.classList.contains('hydrated'),
-        )
-      );
+      return true;
     },
     { timeout: 30000 },
   );
 };
 
 /**
- * Explicitly load all fonts used by GCDS before taking visual screenshots.
+ * Explicitly load the primary GCDS fonts.
+ *
+ * These are the core typography fonts:
+ * - Lato 700: headings
+ * - Noto Sans 400: body text
+ * - Noto Sans Mono 400: monospace text
+ * - gcds-icons: component icons
  */
 const waitForFonts = async (page: Page) => {
   const fontDefinitions = [
-    // GCDS Icons
-    'normal 16px "gcds-icons"',
-
-    // Lato
     '700 16px "Lato"',
-    'italic 700 16px "Lato"',
-
-    // Noto Sans
-    '300 16px "Noto Sans"',
     '400 16px "Noto Sans"',
-    '500 16px "Noto Sans"',
-    '600 16px "Noto Sans"',
-    '700 16px "Noto Sans"',
-
-    // Noto Sans Italic
-    'italic 300 16px "Noto Sans"',
-    'italic 400 16px "Noto Sans"',
-    'italic 500 16px "Noto Sans"',
-    'italic 600 16px "Noto Sans"',
-    'italic 700 16px "Noto Sans"',
-
-    // Noto Sans Mono
     '400 16px "Noto Sans Mono"',
-    '700 16px "Noto Sans Mono"',
+    'normal 16px "gcds-icons"',
   ];
 
-  await Promise.race([
-    page.evaluate(async (fonts) => {
-      const loadedFonts = await Promise.all(
-        fonts.map((font) =>
-          document.fonts.load(
-            font,
-            'Hamburgefontsiv 0123456789',
-          ),
-        ),
+  await page.evaluate(async (fonts) => {
+    const loadedFonts = await Promise.all(
+      fonts.map((font) => document.fonts.load(font)),
+    );
+
+    await document.fonts.ready;
+
+    const missingFonts = fonts.filter(
+      (_, index) => loadedFonts[index].length === 0,
+    );
+
+    if (missingFonts.length > 0) {
+      throw new Error(
+        `No matching font faces found: ${missingFonts.join(', ')}`,
       );
+    }
 
-      await document.fonts.ready;
+    const failedFonts = Array.from(document.fonts).filter(
+      (font) => font.status === 'error',
+    );
 
-      const missingFonts = fonts.filter(
-        (_, index) => loadedFonts[index].length === 0,
+    if (failedFonts.length > 0) {
+      throw new Error(
+        `Font loading errors: ${failedFonts
+          .map((font) => `${font.family} (${font.weight})`)
+          .join(', ')}`,
       );
+    }
+  }, fontDefinitions);
 
-      if (missingFonts.length > 0) {
-        throw new Error(
-          `No matching font faces found: ${missingFonts.join(', ')}`,
-        );
-      }
-
-      const failedFonts = Array.from(document.fonts).filter(
-        (font) => font.status === 'error',
-      );
-
-      if (failedFonts.length > 0) {
-        throw new Error(
-          `Font loading errors: ${failedFonts
-            .map((font) => `${font.family} (${font.weight})`)
-            .join(', ')}`,
-        );
-      }
-    }, fontDefinitions),
-
-    page.waitForTimeout(15000).then(() => {
-      throw new Error('Timed out waiting for GCDS fonts to load.');
-    }),
-  ]);
-
-  // Allow the browser to render using the loaded fonts.
+  // Allow one browser rendering frame after loading.
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
@@ -142,12 +137,14 @@ const waitForFonts = async (page: Page) => {
 };
 
 /**
- * Inspect computed font styles throughout preview regions,
- * including elements inside Shadow DOM.
+ * Inspect typography inside GCDS component Shadow DOM.
+ *
+ * Only runs when DEBUG_VISUAL_FONTS=true.
  */
 const inspectComponentFonts = async (page: Page) => {
   const results = await page.evaluate(() => {
     const fonts: Array<{
+      component: string;
       element: string;
       fontFamily: string;
       fontWeight: string;
@@ -156,50 +153,81 @@ const inspectComponentFonts = async (page: Page) => {
       fontStatus: string;
     }> = [];
 
-    const inspectRoot = (root: ParentNode) => {
-      root.querySelectorAll('*').forEach((element) => {
+    const typographySelectors = [
+      'p',
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'span',
+      'label',
+      'button',
+      'a',
+      'input',
+      'textarea',
+      'legend',
+    ].join(',');
+
+    const inspectRoot = (root: ParentNode, component: string) => {
+      root.querySelectorAll(typographySelectors).forEach((element) => {
         const el = element as HTMLElement;
-        const style = getComputedStyle(el);
 
-        if (
-          el.textContent?.trim() ||
-          el.tagName.toLowerCase().startsWith('gcds-')
-        ) {
-          const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-
-          fonts.push({
-            element: el.tagName.toLowerCase(),
-            fontFamily: style.fontFamily,
-            fontWeight: style.fontWeight,
-            fontStyle: style.fontStyle,
-            fontSize: style.fontSize,
-            fontStatus: document.fonts.check(
-              font,
-              el.textContent?.trim() || 'A',
-            )
-              ? 'available'
-              : 'not available',
-          });
+        if (!el.textContent?.trim() && !['INPUT', 'TEXTAREA'].includes(el.tagName)) {
+          return;
         }
 
-        if (el.shadowRoot) {
-          inspectRoot(el.shadowRoot);
+        const style = getComputedStyle(el);
+
+        const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+
+        fonts.push({
+          component,
+          element: el.tagName.toLowerCase(),
+          fontFamily: style.fontFamily,
+          fontWeight: style.fontWeight,
+          fontStyle: style.fontStyle,
+          fontSize: style.fontSize,
+          fontStatus: document.fonts.check(
+            font,
+            el.textContent?.trim() || 'A',
+          )
+            ? 'available'
+            : 'not available',
+        });
+      });
+
+      // Inspect nested GCDS components.
+      root.querySelectorAll('*').forEach((element) => {
+        if (
+          element.tagName.toLowerCase().startsWith('gcds-') &&
+          element.shadowRoot
+        ) {
+          inspectRoot(
+            element.shadowRoot,
+            element.tagName.toLowerCase(),
+          );
         }
       });
     };
 
     document.querySelectorAll('.preview-component').forEach((preview) => {
-      inspectRoot(preview);
+      inspectRoot(preview, 'preview');
 
       if (preview.shadowRoot) {
-        inspectRoot(preview.shadowRoot);
+        inspectRoot(preview.shadowRoot, 'preview');
       }
     });
 
     return fonts;
   });
 
-  console.table(results);
+  if (results.length > 0) {
+    console.table(results);
+  } else {
+    console.log('No GCDS typography elements found.');
+  }
 };
 
 export const test = base.extend({
@@ -221,14 +249,16 @@ export const test = base.extend({
       },
     );
 
-    // Wait for GCDS components to hydrate, including nested Shadow DOM.
+    // Wait for GCDS components to hydrate.
     await waitForGcdsHydration(page);
 
-    // Explicitly request all font families, weights and styles.
+    // Explicitly load the primary GCDS fonts.
     await waitForFonts(page);
 
-    // Temporary diagnostics: inspect fonts used by preview components.
-    await inspectComponentFonts(page);
+    // Optional font diagnostics.
+    if (DEBUG_FONTS) {
+      await inspectComponentFonts(page);
+    }
 
     await use(page);
   },
