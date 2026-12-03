@@ -58,16 +58,16 @@ export const config: Config = {
       esmLoaderPath: '../loader',
       isPrimaryPackageOutputTarget: true,
       copy: [
-        {
-          src: '../tests/fonts/**/*.{woff2,woff,ttf}',
-          dest: 'assets/fonts',
-          warn: true,
-        },
         // {
-        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+        //   src: '../tests/fonts/**/*.{woff2,woff,ttf}',
         //   dest: 'assets/fonts',
         //   warn: true,
         // },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          dest: 'assets/fonts',
+          warn: true,
+        },
       ],
     },
     {
@@ -77,16 +77,16 @@ export const config: Config = {
       minify: true,
       externalRuntime: false,
       copy: [
-        {
-          src: '../tests/fonts/**/*.{woff2,woff,ttf}',
-          dest: 'assets/fonts',
-          warn: true,
-        },
         // {
-        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+        //   src: '../tests/fonts/**/*.{woff2,woff,ttf}',
         //   dest: 'assets/fonts',
         //   warn: true,
         // },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          dest: 'assets/fonts',
+          warn: true,
+        },
       ],
     },
     {
@@ -113,16 +113,16 @@ export const config: Config = {
       copy: [
         {src: '**/*.e2e.html' },
         { src: '**/*.visual.html' },
-        {
-          src: '../tests/fonts/**/*.{woff2,woff,ttf}',
-          dest: 'build/assets/fonts',
-          warn: true,
-        },
         // {
-        //   src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+        //   src: '../tests/fonts/**/*.{woff2,woff,ttf}',
         //   dest: 'build/assets/fonts',
         //   warn: true,
         // },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          dest: 'build/assets/fonts',
+          warn: true,
+        },
       ],
     },
   ],
