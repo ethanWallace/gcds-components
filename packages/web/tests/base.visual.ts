@@ -93,7 +93,7 @@ const waitForFonts = async (page: Page) => {
   const fontDefinitions = [
     '700 16px "Lato"',
     '400 16px "Noto Sans"',
-    '400 16px "Noto Sans Mono"',
+    // '400 16px "Noto Sans Mono"',
     'normal 16px "gcds-icons"',
   ];
 
