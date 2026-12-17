@@ -59,12 +59,17 @@ export const config: Config = {
       isPrimaryPackageOutputTarget: true,
       copy: [
         // {
-        //   src: '../tests/fonts/**/*.{woff2,woff,ttf}',
+        //   src: '../tests/fonts/**/*-{latin,latin-ext,cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}{,-italic}.woff2',
         //   dest: 'assets/fonts',
         //   warn: true,
         // },
         {
-          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*-{latin,latin-ext,cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}{,-italic}.woff2',
+          dest: 'assets/fonts',
+          warn: true,
+        },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/icons/*.{ttf,woff}',
           dest: 'assets/fonts',
           warn: true,
         },
@@ -78,12 +83,17 @@ export const config: Config = {
       externalRuntime: false,
       copy: [
         // {
-        //   src: '../tests/fonts/**/*.{woff2,woff,ttf}',
+        //   src: '../tests/fonts/**/*-{latin,latin-ext,cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}{,-italic}.woff2',
         //   dest: 'assets/fonts',
         //   warn: true,
         // },
         {
-          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*-{latin,latin-ext,cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}{,-italic}.woff2',
+          dest: 'assets/fonts',
+          warn: true,
+        },
+                {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/icons/*.{ttf,woff}',
           dest: 'assets/fonts',
           warn: true,
         },
@@ -114,12 +124,17 @@ export const config: Config = {
         {src: '**/*.e2e.html' },
         { src: '**/*.visual.html' },
         // {
-        //   src: '../tests/fonts/**/*.{woff2,woff,ttf}',
+        //   src: '../tests/fonts/**/*-{latin,latin-ext,cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}{,-italic}.woff2',
         //   dest: 'build/assets/fonts',
         //   warn: true,
         // },
         {
-          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*.{woff2,woff,ttf}',
+          src: '../../../node_modules/@gcds-core/fonts/fonts/**/*-{latin,latin-ext,cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}{,-italic}.woff2',
+          dest: 'build/assets/fonts',
+          warn: true,
+        },
+        {
+          src: '../../../node_modules/@gcds-core/fonts/fonts/icons/*.{ttf,woff}',
           dest: 'build/assets/fonts',
           warn: true,
         },
